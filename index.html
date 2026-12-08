@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do You Spend Your Time Wisely? – Our Class Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --always:#2ecc40; --sometimes:#ffc107; --never:#ff4d6d;
+    --blue:#2f80ff; --orange:#ff7a00; --purple:#9b5de5; --pink:#f15bb5; --teal:#00bbf9;
+    --ink:#2b2d42; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Baloo 2","Trebuchet MS","Segoe UI",Arial,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#c9f0ff 0%,#fff6d6 45%,#ffd6ec 100%);
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  .fun-font, h1, h2, h3, nav button, .big, .badge-name{font-family:"Lilita One","Baloo 2",sans-serif; font-weight:400; letter-spacing:.5px}
+
+  /* floating background emojis */
+  #floaters{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+  #floaters span{position:absolute; bottom:-80px; font-size:44px; opacity:.35; animation:floatUp linear infinite}
+  @keyframes floatUp{from{transform:translateY(0) rotate(0)} to{transform:translateY(-120vh) rotate(360deg)}}
+
+  header{
+    position:relative; z-index:2;
+    display:flex; align-items:center; gap:14px; padding:10px 18px;
+    background:#fff; border-bottom:6px solid var(--ink);
+    flex-wrap:wrap;
+  }
+  header h1{margin:0; font-size:clamp(24px,2.6vw,42px); line-height:1; white-space:nowrap}
+  header h1 .l{display:inline-block; animation:bounceIn .6s both; -webkit-text-stroke:1.5px var(--ink); paint-order:stroke fill}
+  header h1 .l:hover{animation:wiggle .4s}
+  @keyframes bounceIn{0%{transform:translateY(-40px) scale(.5);opacity:0}70%{transform:translateY(6px)}100%{transform:none;opacity:1}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+  .clock-ic{display:inline-block; animation:ring 2.2s ease-in-out infinite}
+  @keyframes ring{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(-18deg)}88%{transform:rotate(18deg)}92%{transform:rotate(-12deg)}96%{transform:rotate(12deg)}}
+
+  nav{display:flex; gap:10px; flex-wrap:wrap; margin-left:auto}
+  nav button, .tool{
+    font-size:clamp(15px,1.3vw,22px); color:#fff;
+    border:4px solid var(--ink); border-radius:999px; padding:4px 16px;
+    cursor:pointer; box-shadow:0 5px 0 var(--ink); transition:transform .15s;
+  }
+  nav button:nth-child(1){background:var(--orange)}
+  nav button:nth-child(2){background:var(--always)}
+  nav button:nth-child(3){background:var(--blue)}
+  nav button:nth-child(4){background:var(--purple)}
+  nav button:nth-child(5){background:var(--pink)}
+  nav button:nth-child(6){background:var(--teal)}
+  nav button:hover{transform:translateY(-3px) rotate(-3deg)}
+  nav button.active{transform:scale(1.12) rotate(-2deg); box-shadow:0 5px 0 var(--ink),0 0 0 4px #fff,0 0 0 8px var(--ink)}
+  .tool{background:#ffe066; color:var(--ink); font-family:"Baloo 2",sans-serif; font-weight:800}
+  .tool:hover{transform:translateY(-3px)}
+
+  main{flex:1; overflow:auto; padding:24px clamp(14px,3vw,48px) 120px; position:relative; z-index:1}
+  section{display:none}
+  section.show{display:block; animation:pageIn .5s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pageIn{from{opacity:0; transform:translateY(40px) scale(.95)} to{opacity:1; transform:none}}
+  h2{font-size:clamp(34px,4vw,68px); margin:0 0 14px; line-height:1.05; display:inline-block; position:relative}
+  h2::after{content:""; position:absolute; left:-6px; right:-6px; bottom:4px; height:.35em; z-index:-1;
+            background:#ffe066; border-radius:10px; transform:rotate(-1deg)}
+  h2 .em{display:inline-block; animation:wiggle 1.4s ease-in-out infinite}
+  .card{
+    background:var(--card); border:5px solid var(--ink); border-radius:28px;
+    box-shadow:8px 8px 0 var(--ink); padding:18px 22px;
+  }
+  .tilt > .card{transition:transform .2s}
+  .tilt > .card:nth-child(4n+1){transform:rotate(-1deg); border-color:var(--orange); box-shadow:8px 8px 0 var(--orange)}
+  .tilt > .card:nth-child(4n+2){transform:rotate(.8deg);  border-color:var(--blue);   box-shadow:8px 8px 0 var(--blue)}
+  .tilt > .card:nth-child(4n+3){transform:rotate(-.6deg); border-color:var(--purple); box-shadow:8px 8px 0 var(--purple)}
+  .tilt > .card:nth-child(4n+4){transform:rotate(1deg);   border-color:var(--pink);   box-shadow:8px 8px 0 var(--pink)}
+  .tilt > .card:hover{transform:rotate(0) scale(1.04)}
+  .grid{display:grid; gap:24px}
+  .demo-banner{
+    position:relative; z-index:3;
+    background:repeating-linear-gradient(45deg,#ff4d6d 0 20px,#ff6b85 20px 40px); color:#fff; font-weight:800; text-align:center;
+    padding:6px; font-size:clamp(14px,1.3vw,20px);
+  }
+
+  /* mascot */
+  #mascot{position:fixed; right:22px; bottom:14px; z-index:5; display:flex; align-items:flex-end; gap:8px; pointer-events:none}
+  #mascot .face{font-size:clamp(50px,5vw,80px); animation:hop 1.6s ease-in-out infinite; filter:drop-shadow(4px 4px 0 rgba(0,0,0,.2))}
+  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  #mascot .bubble{background:#fff; border:4px solid var(--ink); border-radius:22px; padding:8px 16px; margin-bottom:50px;
+     font-weight:800; font-size:clamp(16px,1.5vw,24px); box-shadow:5px 5px 0 var(--ink); max-width:340px; position:relative; animation:pop2 .4s}
+  #mascot .bubble::after{content:""; position:absolute; right:-14px; bottom:14px; border:10px solid transparent; border-left:14px solid var(--ink)}
+  @keyframes pop2{from{transform:scale(0)} to{transform:scale(1)}}
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:20}
+  /* ---------- Overview ---------- */
+  .ov{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .big{font-size:clamp(48px,6vw,110px); font-weight:800; line-height:1}
+  .lbl{font-size:clamp(18px,1.6vw,28px); font-weight:700; opacity:.8}
+  .donut{
+    width:min(30vw,300px); aspect-ratio:1; border-radius:50%; margin:auto;
+    position:relative;
+  }
+  .donut::after{
+    content:"⏰"; position:absolute; inset:22%; background:#fff; border-radius:50%;
+    border:5px solid var(--ink); display:flex; align-items:center; justify-content:center; font-size:clamp(40px,5vw,80px);
+  }
+  .donut{border:5px solid var(--ink); animation:spinIn 1s ease}
+  @keyframes spinIn{from{transform:rotate(-180deg) scale(.3)} to{transform:none}}
+  .donut-wrap{display:flex; gap:30px; align-items:center; flex-wrap:wrap; justify-content:center}
+  .legend div{font-size:clamp(20px,2vw,34px); font-weight:700; display:flex; align-items:center; gap:10px}
+  .dot{width:26px; height:26px; border-radius:50%; border:3px solid var(--ink); display:inline-block}
+  .meter{height:46px; border:4px solid var(--ink); border-radius:30px; overflow:hidden; background:#eee; margin-top:10px}
+  .meter > div{height:100%; background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 12px,transparent 12px 24px),linear-gradient(90deg,var(--never),var(--sometimes),var(--always)); transition:width 1.5s cubic-bezier(.2,1.2,.4,1); animation:stripes 1s linear infinite; background-size:34px 34px,100% 100%}
+  @keyframes stripes{to{background-position:34px 0,0 0}}
+
+  /* ---------- Top & Bottom ---------- */
+  .tb{grid-template-columns:1fr 1fr}
+  @media (max-width:900px){.tb{grid-template-columns:1fr}}
+  .hab{display:flex; align-items:center; gap:16px; padding:12px 0; border-bottom:3px dashed #ddd}
+  .hab:last-child{border:0}
+  .hab .ic{font-size:clamp(36px,3.6vw,60px)}
+  .hab .t{font-size:clamp(20px,1.9vw,32px); font-weight:700; line-height:1.1}
+  .hab .s{font-size:clamp(16px,1.4vw,24px); opacity:.75}
+  .medal{font-size:clamp(30px,3vw,48px)}
+
+  /* ---------- Question by question ---------- */
+  .q{display:grid; grid-template-columns:minmax(220px,32%) 1fr; gap:16px; align-items:center;
+     padding:10px 12px; border-radius:16px; cursor:pointer}
+  .q:hover{background:#fff3c4; transform:scale(1.01)}
+  .q .qt{font-size:clamp(16px,1.45vw,26px); font-weight:700; line-height:1.1}
+  .q .qt small{display:block; font-weight:500; opacity:.75}
+  .bar{animation:grow 1s cubic-bezier(.2,1,.3,1) both; display:flex; height:clamp(34px,3.2vw,52px); border:4px solid var(--ink); border-radius:16px; overflow:hidden; background:#eee}
+  .bar div{display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800;
+           font-size:clamp(16px,1.5vw,26px); text-shadow:0 2px 0 rgba(0,0,0,.25); transition:width .8s}
+  @keyframes grow{from{clip-path:inset(0 100% 0 0)} to{clip-path:inset(0 0 0 0)}}
+  .q:nth-child(n) .bar{animation-delay:calc(var(--i,0) * 60ms)}
+  .A{background:var(--always)} .S{background:var(--sometimes)} .N{background:var(--never)} .X{background:#bbb}
+  .hint{font-size:clamp(16px,1.4vw,22px); opacity:.7; margin:-8px 0 12px}
+
+  /* ---------- Heatmap ---------- */
+  .heat{border-collapse:separate; border-spacing:4px; margin:auto}
+  .heat th{font-size:clamp(14px,1.2vw,20px); padding:4px 6px}
+  .heat th.qh{font-size:clamp(22px,2vw,34px); cursor:help}
+  .heat td{
+    animation:bounceIn .5s both;
+    width:clamp(34px,3.6vw,58px); height:clamp(34px,3.4vw,54px); text-align:center; border-radius:10px;
+    font-size:clamp(16px,1.6vw,28px); font-weight:800; color:#fff; border:3px solid var(--ink);
+  }
+  .heat td.name{width:auto; color:var(--ink); background:#fff; text-align:left; padding:0 12px; white-space:nowrap}
+  .heat td.tot{background:var(--blue)}
+  .heat tr.avg td{border-style:dashed}
+
+  /* ---------- Students ---------- */
+  .st{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .sc{text-align:center; cursor:pointer; transition:transform .15s}
+  .sc .badge{display:inline-block; animation:hop 2s ease-in-out infinite}
+  .sc .nm{font-size:clamp(22px,2vw,34px); font-weight:800}
+  .sc .badge{font-size:clamp(40px,4vw,70px)}
+  .sc .bn{font-weight:800; font-size:clamp(16px,1.4vw,22px)}
+  .mini{display:flex; height:16px; border-radius:8px; overflow:hidden; border:2px solid var(--ink); margin-top:8px}
+  .key{display:flex; gap:16px; flex-wrap:wrap; font-size:clamp(16px,1.4vw,24px); font-weight:700; margin-bottom:16px}
+
+  /* ---------- Modal ---------- */
+  .modal{position:fixed; inset:0; background:rgba(29,35,64,.55); display:none; align-items:center; justify-content:center; z-index:9; padding:20px}
+  .modal.open{display:flex}
+  .modal .card{animation:pageIn .4s cubic-bezier(.2,1.4,.4,1); max-width:1100px; width:100%; max-height:90vh; overflow:auto; position:relative}
+  .close{position:absolute; top:10px; right:14px; font-size:34px; border:0; background:none; cursor:pointer}
+  .cols{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .col h3{margin:0 0 8px; color:#fff; border-radius:14px; padding:6px 12px; font-size:clamp(20px,1.8vw,30px)}
+  .chip{animation:bounceIn .4s both; display:inline-block; margin:4px; padding:4px 12px; border:3px solid var(--ink); border-radius:20px;
+        font-weight:700; font-size:clamp(16px,1.5vw,24px); background:#fff}
+  .sentence{font-size:clamp(22px,2.2vw,38px); font-weight:800; margin:6px 0 16px}
+  .sentence b{padding:0 8px; border-radius:10px; color:#fff}
+  .sheets{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+  .sheet h3{margin:0 0 4px; font-size:clamp(22px,2vw,34px)}
+  .sheet .avgline{font-size:clamp(16px,1.4vw,22px); opacity:.8; margin-bottom:8px}
+  .fr{display:flex; align-items:center; gap:10px; padding:8px 0; border-top:3px dashed #e5e5e5}
+  .fr .arrow{font-size:clamp(20px,1.8vw,30px)}
+  .fr .who{font-weight:800; font-size:clamp(18px,1.6vw,28px); flex:1}
+  .fr .pts{font-weight:800; font-size:clamp(18px,1.6vw,28px); color:#fff; background:var(--blue);
+           border:3px solid var(--ink); border-radius:12px; padding:0 10px}
+  .diff td{text-align:center}
+  .diff th{min-width:110px; font-size:clamp(14px,1.2vw,20px)}
+  .diff td.q{white-space:nowrap; text-align:left; color:var(--ink); background:#fff; width:auto; font-size:clamp(16px,1.4vw,22px); padding:0 10px}
+  footer{font-size:14px; text-align:center; padding:4px; opacity:.6}
+</style>
+</head>
+<body>
+
+<div id="floaters"></div>
+<canvas id="confetti"></canvas>
+<div id="mascot"><div class="bubble" id="bubble">Hi class! 👋</div><div class="face">⏰</div></div>
+<div id="demoBanner" class="demo-banner" hidden>DEMO DATA – real class results will appear here</div>
+
+<header>
+  <h1 id="title"><span class="clock-ic">⏰</span> <span id="titleText">Do You Spend Your Time Wisely?</span></h1>
+  <nav id="nav"></nav>
+  <button class="tool" id="namesBtn" title="Show / hide names (N)">👀 Names: ON</button>
+  <button class="tool" id="fsBtn" title="Full screen (F)">⛶</button>
+</header>
+
+<main>
+  <!-- 1. OVERVIEW -->
+  <section id="s-overview">
+    <h2><span class="em">🏫</span> Our Class Results</h2>
+    <div class="grid ov tilt">
+      <div class="card" style="text-align:center">
+        <div class="big" id="nStudents">0</div>
+        <div class="lbl">students answered</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="big" id="nAnswers">0</div>
+        <div class="lbl">answers in total</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="big"><span id="avgScore">0</span><span style="font-size:.45em">/30</span></div>
+        <div class="lbl">average class score</div>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:22px" id="ovRow">
+      <div class="card donut-wrap">
+        <div class="donut" id="donut"></div>
+        <div class="legend">
+          <div><span class="dot A"></span> Always: <span id="pA">0%</span></div>
+          <div><span class="dot S"></span> Sometimes: <span id="pS">0%</span></div>
+          <div><span class="dot N"></span> Never: <span id="pN">0%</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl">⏱️ Our Time-Wise Meter</div>
+        <div class="meter"><div id="meter" style="width:0"></div></div>
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:clamp(16px,1.4vw,22px)">
+          <span>😴 Beginner</span><span>🙂 Explorer</span><span>🌟 Master</span>
+        </div>
+        <p class="sentence" id="verdict" style="margin-top:20px"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. TOP & BOTTOM -->
+  <section id="s-top">
+    <h2><span class="em">🏆</span> Our Best Habits &amp; Our Challenges</h2>
+    <div class="grid tb tilt">
+      <div class="card" style="border-color:var(--always); box-shadow:0 8px 0 var(--always)">
+        <h3 style="font-size:clamp(26px,2.6vw,44px); margin:0 0 6px; color:var(--always)">🌟 We are GREAT at…</h3>
+        <div id="topList"></div>
+      </div>
+      <div class="card" style="border-color:var(--never); box-shadow:0 8px 0 var(--never)">
+        <h3 style="font-size:clamp(26px,2.6vw,44px); margin:0 0 6px; color:var(--never)">💪 We can do BETTER at…</h3>
+        <div id="botList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. QUESTION BY QUESTION -->
+  <section id="s-questions">
+    <h2><span class="em">📊</span> Question by Question</h2>
+    <p class="hint">👆 Click a question to see who said Always, Sometimes or Never.</p>
+    <div class="key">
+      <span><span class="dot A"></span> Always</span>
+      <span><span class="dot S"></span> Sometimes</span>
+      <span><span class="dot N"></span> Never</span>
+    </div>
+    <div class="card" id="qList"></div>
+  </section>
+
+  <!-- 4. WHO DOES WHAT -->
+  <section id="s-heat">
+    <h2><span class="em">🗺️</span> Who Does What?</h2>
+    <div class="key">
+      <span><span class="dot A"></span> 2 = Always</span>
+      <span><span class="dot S"></span> 1 = Sometimes</span>
+      <span><span class="dot N"></span> 0 = Never</span>
+      <span style="opacity:.7">(hover over an icon to see the question)</span>
+    </div>
+    <div class="card" style="overflow:auto"><table class="heat" id="heat"></table></div>
+  </section>
+
+  <!-- 4b. WHO ASKED WHO -->
+  <section id="s-asked">
+    <h2><span class="em">🔁</span> Who Asked Who?</h2>
+    <p class="hint">Each card is one survey sheet: the student who asked ➜ the 3 friends who answered, with their points on that sheet.</p>
+    <div class="grid sheets tilt" id="sheetList"></div>
+    <h2 style="margin-top:34px"><span class="em">🤔</span> Different Answers, Different Askers</h2>
+    <p class="hint">These students were asked by more than one friend. Did they give the same answers?</p>
+    <div class="grid" id="diffList"></div>
+  </section>
+
+  <!-- 5. STUDENTS -->
+  <section id="s-students">
+    <h2><span class="em">⭐</span> Time Heroes</h2>
+    <div class="key">
+      <span>🌟 Time Master (24–30)</span>
+      <span>🚀 Time Explorer (15–23)</span>
+      <span>🌱 Time Beginner (0–14)</span>
+      <span style="opacity:.7">– click a card for details</span>
+    </div>
+    <div class="grid st tilt" id="stList"></div>
+  </section>
+</main>
+
+<footer style="position:relative;z-index:2">← → keys: change page · F: full screen · N: show/hide names</footer>
+
+<div class="modal" id="modal"><div class="card"><button class="close" onclick="closeModal()">✖</button><div id="modalBody"></div></div></div>
+
+<script>
+/* =========================================================
+   DATA  — answers: 0 = Never, 1 = Sometimes, 2 = Always, null = no answer
+   Order of answers = order of the 15 questions below.
+   ========================================================= */
+const DEMO = true;   // set to false when real data is added
+
+/* One entry per survey sheet: "by" = the student who asked and wrote,
+   "friends" = the 3 friends who answered. */
+const SHEETS = [
+  { by: "Student A", friends: [
+    { name: "Student B", answers: [1,0,1,2,2,2,1,2,2,1,0,1,1,2,1] },
+    { name: "Student C", answers: [2,1,0,1,2,1,2,1,0,2,2,1,2,2,2] },
+    { name: "Student D", answers: [0,0,0,1,1,0,1,1,0,1,0,0,1,2,1] } ] },
+  { by: "Student B", friends: [
+    { name: "Student A", answers: [2,1,0,1,2,1,1,2,1,2,1,0,2,2,2] },
+    { name: "Student E", answers: [2,2,1,2,2,2,2,2,2,2,2,1,2,1,2] },
+    { name: "Student F", answers: [1,1,0,1,2,1,0,2,1,2,1,2,2,2,0] } ] },
+  { by: "Student D", friends: [
+    { name: "Student C", answers: [2,2,1,2,2,2,2,1,1,2,2,1,2,2,2] },
+    { name: "Student E", answers: [2,2,1,2,2,2,2,2,2,2,2,1,2,1,2] },
+    { name: "Student F", answers: [1,1,0,1,2,1,0,2,1,2,1,2,2,2,0] } ] },
+];
+
+/* STUDENTS is built automatically from SHEETS.
+   If a student was asked on more than one sheet, each question uses the
+   average of those answers (rounded). */
+const STUDENTS = (()=>{
+  const map = new Map();
+  SHEETS.forEach((sh,shi)=>sh.friends.forEach(f=>{
+    const key=f.name.trim().toLowerCase();
+    if(!map.has(key)) map.set(key,{name:f.name.trim(), sources:[]});
+    map.get(key).sources.push({by:sh.by, sheet:shi, answers:f.answers});
+  }));
+  return [...map.values()].map(s=>{
+    s.answers = Array.from({length:15},(_,q)=>{
+      const v=s.sources.map(src=>src.answers[q]).filter(x=>x===0||x===1||x===2);
+      return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : null;
+    });
+    return s;
+  }).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+})();
+
+const QUESTIONS = [
+  { icon:"📝", short:"Homework on the same day",   full:"Do you do your homework on the day you get it?",           we:"do our homework on the day we get it" },
+  { icon:"📱", short:"Phone off for homework",     full:"Do you turn off your mobile phone before you start your homework?", we:"turn off our phones before homework" },
+  { icon:"📋", short:"Make a to-do list",          full:"Do you make a list of the things you have got to do?",     we:"make a list of the things we have got to do" },
+  { icon:"⭐", short:"Important things first",     full:"Do you do the most important things first?",               we:"do the most important things first" },
+  { icon:"📅", short:"Homework on time",           full:"Do you hand in your homework on time?",                    we:"hand in our homework on time" },
+  { icon:"💻", short:"Internet after homework",    full:"Do you surf the Internet only after you finish your homework?", we:"surf the Internet only after homework" },
+  { icon:"🎨", short:"After-school activity",      full:"Do you have an after-school activity?",                    we:"have an after-school activity" },
+  { icon:"🛏️", short:"Enough sleep",               full:"Do you get enough sleep?",                                 we:"get enough sleep" },
+  { icon:"🌙", short:"Early to bed",               full:"Do you go to bed early on school days?",                   we:"go to bed early on school days" },
+  { icon:"⏰", short:"Up on time",                 full:"Do you get up on time in the morning?",                    we:"get up on time in the morning" },
+  { icon:"🎒", short:"Bag ready the night before", full:"Do you get your school bag ready the night before?",       we:"get our school bag ready the night before" },
+  { icon:"📖", short:"Read every day",             full:"Do you read a book every day?",                            we:"read a book every day" },
+  { icon:"🏠", short:"Help at home",               full:"Do you help your family at home?",                         we:"help our family at home" },
+  { icon:"⚽", short:"Play outside",               full:"Do you play outside with your friends?",                   we:"play outside with our friends" },
+  { icon:"🍎", short:"Breakfast before school",    full:"Do you have breakfast before school?",                     we:"have breakfast before school" },
+];
+
+/* ========================================================= */
+const PAGES = [
+  ["s-overview","🏫 Class"],["s-top","🏆 Best & Worst"],["s-questions","📊 Questions"],
+  ["s-heat","🗺️ Who Does What"],["s-asked","🔁 Who Asked Who"],["s-students","⭐ Heroes"]
+];
+const WORD = {2:"ALWAYS",1:"SOMETIMES",0:"NEVER"};
+const CLS  = {2:"A",1:"S",0:"N"};
+const COLOR= {2:"var(--always)",1:"var(--sometimes)",0:"var(--never)"};
+let showNames = true, page = 0;
+
+const ALLNAMES = (()=>{ const a=STUDENTS.map(s=>s.name.toLowerCase());
+  SHEETS.forEach(sh=>{ if(!a.includes(sh.by.trim().toLowerCase())) a.push(sh.by.trim().toLowerCase()); }); return a; })();
+const nameOf = n => showNames ? n.trim() : "Student " + (ALLNAMES.indexOf(n.trim().toLowerCase())+1);
+const nm = (s,i) => nameOf(s.name);
+const valid = a => a.filter(v => v===0||v===1||v===2);
+const score = s => valid(s.answers).reduce((a,b)=>a+b,0);
+const maxScore = s => valid(s.answers).length*2;
+
+function qStats(qi){
+  const c={0:[],1:[],2:[],x:[]};
+  STUDENTS.forEach((s,i)=>{ const v=s.answers[qi]; (v===0||v===1||v===2 ? c[v] : c.x).push(i); });
+  const n=c[0].length+c[1].length+c[2].length;
+  const avg = n ? (c[1].length + 2*c[2].length)/n : 0;
+  return {c,n,avg};
+}
+function majority(st){
+  const counts=[2,1,0].map(k=>[k,st.c[k].length]).sort((a,b)=>b[1]-a[1]);
+  if(!st.n) return null;
+  if(counts[0][1]===counts[1][1]) return "tie";
+  return counts[0][0];
+}
+function badge(s){
+  const pct = maxScore(s) ? score(s)/maxScore(s) : 0, sc = Math.round(pct*30);
+  if(sc>=24) return ["🌟","Time Master"];
+  if(sc>=15) return ["🚀","Time Explorer"];
+  return ["🌱","Time Beginner"];
+}
+
+/* ---------- render ---------- */
+function renderNav(){
+  document.getElementById("nav").innerHTML = PAGES.map((p,i)=>
+    `<button class="${i===page?'active':''}" onclick="go(${i})">${p[1]}</button>`).join("");
+  PAGES.forEach((p,i)=>document.getElementById(p[0]).classList.toggle("show",i===page));
+}
+const LINES = [
+  ["Hi class! 👋 Let's see our results!","How wise are we with our time? 🤔"],
+  ["Look at our super habits! 🌟","Hmm… what can we do better? 💪"],
+  ["Click a question! 👆","Who said ALWAYS? 🙋"],
+  ["Find your name! 🔍","Green = Always! 💚"],
+  ["Who asked who? 🔁","Did anyone change their answers? 👀"],
+  ["Meet our Time Heroes! 🦸","Click your card! ⭐"],
+];
+function say(){ const b=document.getElementById("bubble"); const l=LINES[page]||LINES[0];
+  b.style.animation="none"; b.offsetHeight; b.style.animation="";
+  b.textContent=l[Math.floor(Math.random()*l.length)]; b.style.display="";
+  clearTimeout(say.t); say.t=setTimeout(()=>b.style.display="none",5000); }
+function go(i){ page=(i+PAGES.length)%PAGES.length; renderNav(); say();
+  if(PAGES[page][0]==="s-top"||PAGES[page][0]==="s-students") confetti();
+  if(PAGES[page][0]==="s-overview"){ const m=document.getElementById("meter"), w=m.style.width; m.style.width="0"; setTimeout(()=>m.style.width=w,150); }
+}
+
+/* ---------- fun extras ---------- */
+(function(){
+  const t=document.getElementById("titleText"), cols=["#ff7a00","#2f80ff","#2ecc40","#9b5de5","#f15bb5","#ffc107","#00bbf9"];
+  let k=0; t.innerHTML=[...t.textContent].map((ch,i)=>ch===" "?" ":`<span class="l" style="color:${cols[k++%cols.length]};animation-delay:${i*35}ms">${ch}</span>`).join("");
+  const f=document.getElementById("floaters"), em=["⏰","📚","⭐","🎒","⚽","🌙","📝","🍎","✏️","🎨","💤","🌟"];
+  for(let i=0;i<18;i++){ const sp=document.createElement("span"); sp.textContent=em[i%em.length];
+    sp.style.left=Math.random()*100+"vw"; sp.style.fontSize=(28+Math.random()*36)+"px";
+    sp.style.animationDuration=(14+Math.random()*16)+"s"; sp.style.animationDelay=(-Math.random()*25)+"s"; f.appendChild(sp); }
+})();
+function confetti(){
+  const c=document.getElementById("confetti"), x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+  const cols=["#ff7a00","#2f80ff","#2ecc40","#9b5de5","#f15bb5","#ffc107","#00bbf9"];
+  const ps=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight*0.35,vx:(Math.random()-.5)*22,vy:-Math.random()*18-4,
+    s:6+Math.random()*8,c:cols[Math.random()*cols.length|0],r:Math.random()*6,vr:(Math.random()-.5)*.4}));
+  let t=0; (function frame(){ x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.vy+=.5;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr; x.save();x.translate(p.x,p.y);x.rotate(p.r);
+      x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
+    if(++t<150) requestAnimationFrame(frame); else x.clearRect(0,0,c.width,c.height); })();
+}
+
+function renderOverview(){
+  let t={0:0,1:0,2:0};
+  STUDENTS.forEach(s=>valid(s.answers).forEach(v=>t[v]++));
+  const n=t[0]+t[1]+t[2]||1;
+  const p={2:Math.round(t[2]/n*100),1:Math.round(t[1]/n*100)}; p[0]=100-p[2]-p[1];
+  document.getElementById("nStudents").textContent=STUDENTS.length;
+  document.getElementById("nAnswers").textContent=t[0]+t[1]+t[2];
+  const avg = STUDENTS.length ? STUDENTS.reduce((a,s)=>a+(maxScore(s)?score(s)/maxScore(s)*30:0),0)/STUDENTS.length : 0;
+  document.getElementById("avgScore").textContent=avg.toFixed(1);
+  document.getElementById("pA").textContent=p[2]+"%";
+  document.getElementById("pS").textContent=p[1]+"%";
+  document.getElementById("pN").textContent=p[0]+"%";
+  document.getElementById("donut").style.background=
+    `conic-gradient(var(--always) 0 ${p[2]}%, var(--sometimes) ${p[2]}% ${p[2]+p[1]}%, var(--never) ${p[2]+p[1]}% 100%)`;
+  setTimeout(()=>document.getElementById("meter").style.width=(avg/30*100)+"%",200);
+  document.getElementById("verdict").innerHTML =
+    avg>=24 ? "🌟 Wow! We are <b style='background:var(--always)'>Time Masters</b>!" :
+    avg>=15 ? "🚀 We are <b style='background:var(--sometimes)'>Time Explorers</b>! Let's keep going!" :
+              "🌱 We are <b style='background:var(--never)'>Time Beginners</b>. We can do it!";
+}
+
+function renderTop(){
+  const arr = QUESTIONS.map((q,i)=>({q,i,st:qStats(i)})).filter(o=>o.st.n);
+  const sorted=[...arr].sort((a,b)=>b.st.avg-a.st.avg);
+  const medals=["🥇","🥈","🥉"];
+  const row=(o,m,good)=>{
+    const k = good?2:0, cnt=o.st.c[k].length;
+    return `<div class="hab" onclick="openQ(${o.i})" style="cursor:pointer">
+      <span class="medal">${m}</span><span class="ic">${o.q.icon}</span>
+      <div><div class="t">${o.q.short}</div>
+      <div class="s">${cnt} of ${o.st.n} students said <b style="color:${COLOR[k]}">${WORD[k].toLowerCase()}</b></div></div></div>`;
+  };
+  document.getElementById("topList").innerHTML = sorted.slice(0,3).map((o,i)=>row(o,medals[i],true)).join("");
+  document.getElementById("botList").innerHTML = sorted.slice(-3).reverse().map(o=>row(o,"🎯",false)).join("");
+}
+
+function renderQuestions(){
+  document.getElementById("qList").innerHTML = QUESTIONS.map((q,i)=>{
+    const st=qStats(i), n=st.n||1;
+    const seg = k => st.c[k].length ? `<div class="${CLS[k]}" style="width:${st.c[k].length/n*100}%">${st.c[k].length}</div>` : "";
+    return `<div class="q" style="--i:${i}" onclick="openQ(${i})">
+      <div class="qt">${q.icon} ${i+1}. ${q.short}<small>${q.full}</small></div>
+      <div class="bar">${st.n?seg(2)+seg(1)+seg(0):'<div class="X" style="width:100%">no answers</div>'}</div></div>`;
+  }).join("");
+}
+
+function renderHeat(){
+  let h = `<tr><th></th>${QUESTIONS.map((q,i)=>`<th class="qh" title="${i+1}. ${q.full}">${q.icon}<br><span style="font-size:.5em">${i+1}</span></th>`).join("")}<th>Total</th></tr>`;
+  STUDENTS.forEach((s,si)=>{
+    h += `<tr><td class="name">${nm(s,si)}</td>${s.answers.map((v,qi)=>
+      `<td class="${v===0||v===1||v===2?CLS[v]:'X'}" style="animation-delay:${(si*15+qi)*12}ms" title="${QUESTIONS[qi].short}">${v===0||v===1||v===2?v:'–'}</td>`).join("")}
+      <td class="tot">${score(s)}</td></tr>`;
+  });
+  h += `<tr class="avg"><td class="name">📈 Class average</td>${QUESTIONS.map((q,i)=>{
+    const a=qStats(i).avg; const c=a>=1.5?'A':a>=0.75?'S':'N';
+    return `<td class="${c}" style="font-size:.75em">${a.toFixed(1)}</td>`;}).join("")}<td class="tot">–</td></tr>`;
+  document.getElementById("heat").innerHTML=h;
+}
+
+function renderStudents(){
+  document.getElementById("stList").innerHTML = STUDENTS.map((s,i)=>{
+    const [b,bn]=badge(s), v=valid(s.answers), n=v.length||1;
+    const cnt=k=>v.filter(x=>x===k).length;
+    return `<div class="card sc" onclick="openS(${i})">
+      <div class="badge">${b}</div><div class="nm">${nm(s,i)}</div>
+      <div class="bn">${bn}</div>
+      <div class="lbl">${score(s)} / ${maxScore(s)} points</div>
+      <div class="mini">${[2,1,0].map(k=>`<div class="${CLS[k]}" style="width:${cnt(k)/n*100}%"></div>`).join("")}</div></div>`;
+  }).join("");
+}
+
+function renderAsked(){
+  const sumv = a => a.filter(v=>v===0||v===1||v===2).reduce((x,y)=>x+y,0);
+  document.getElementById("sheetList").innerHTML = SHEETS.map((sh,i)=>{
+    const pts = sh.friends.map(f=>sumv(f.answers));
+    const avg = pts.length ? (pts.reduce((a,b)=>a+b,0)/pts.length).toFixed(1) : "–";
+    return `<div class="card sheet"><h3>📋 Sheet ${i+1}: asked by <span style="color:var(--orange)">${nameOf(sh.by)}</span></h3>
+      <div class="avgline">Average points on this sheet: <b>${avg}</b> / 30</div>
+      ${sh.friends.map((f,j)=>{
+        const v=f.answers.filter(x=>x===0||x===1||x===2), n=v.length||1, c=k=>v.filter(x=>x===k).length;
+        return `<div class="fr"><span class="arrow">➜</span><div class="who">${nameOf(f.name)}
+          <div class="mini" style="margin-top:4px">${[2,1,0].map(k=>`<div class="${CLS[k]}" style="width:${c(k)/n*100}%"></div>`).join("")}</div></div>
+          <span class="pts">${pts[j]}</span></div>`;}).join("")}</div>`;
+  }).join("");
+
+  const multi = STUDENTS.filter(s=>s.sources.length>1);
+  document.getElementById("diffList").innerHTML = multi.length ? multi.map(s=>{
+    const qs = QUESTIONS.map((q,i)=>i).filter(i=>new Set(s.sources.map(src=>src.answers[i])).size>1);
+    const head = `<tr><th></th>${s.sources.map(src=>`<th>asked by<br>${nameOf(src.by)}</th>`).join("")}</tr>`;
+    const tot = `<tr><td class="q"><b>Total points</b></td>${s.sources.map(src=>`<td class="tot">${sumv(src.answers)}</td>`).join("")}</tr>`;
+    const rows = qs.map(i=>`<tr><td class="q">${QUESTIONS[i].icon} ${i+1}. ${QUESTIONS[i].short}</td>${s.sources.map(src=>{
+      const v=src.answers[i]; return `<td class="${v===0||v===1||v===2?CLS[v]:'X'}">${v===0||v===1||v===2?v:'–'}</td>`;}).join("")}</tr>`).join("");
+    return `<div class="card"><h3 style="font-size:clamp(24px,2.2vw,38px);margin:0 0 8px">${nameOf(s.name)}
+      ${qs.length?`<span style="color:var(--never)">– ${qs.length} different answer${qs.length>1?'s':''}</span>`:'<span style="color:var(--always)">– same answers every time ✅</span>'}</h3>
+      <table class="heat diff" style="margin:0">${head}${rows}${tot}</table></div>`;
+  }).join("") : `<div class="card lbl">Nobody was asked twice. 🙂</div>`;
+}
+
+/* ---------- modals ---------- */
+function openQ(qi){
+  const q=QUESTIONS[qi], st=qStats(qi), m=majority(st);
+  let sent = m===null ? "" : m==="tie"
+    ? `🤝 Our class is divided on this one!`
+    : `Most of us <b style="background:${COLOR[m]}">${WORD[m].toLowerCase()}</b> ${q.we}.`;
+  const col=k=>`<div class="col"><h3 style="background:${COLOR[k]}">${WORD[k]} (${st.c[k].length})</h3>
+     ${st.c[k].map(i=>`<span class="chip">${nm(STUDENTS[i],i)}</span>`).join("")||'<span style="opacity:.6;font-size:clamp(18px,1.6vw,26px)">nobody 🙈</span>'}</div>`;
+  document.getElementById("modalBody").innerHTML =
+    `<h2 style="font-size:clamp(26px,2.8vw,46px)">${q.icon} ${qi+1}. ${q.full}</h2>
+     <p class="sentence">${sent}</p><div class="cols">${col(2)+col(1)+col(0)}</div>`;
+  document.getElementById("modal").classList.add("open");
+}
+function openS(si){
+  if(badge(STUDENTS[si])[1]==="Time Master") confetti();
+  const s=STUDENTS[si], [b,bn]=badge(s);
+  const group=k=>QUESTIONS.map((q,i)=>s.answers[i]===k?`<span class="chip">${q.icon} ${q.short}</span>`:"").join("")||'<span style="opacity:.6">–</span>';
+  document.getElementById("modalBody").innerHTML =
+    `<h2 style="font-size:clamp(28px,3vw,50px)">${b} ${nm(s,si)} – ${bn}</h2>
+     <p class="sentence">${score(s)} / ${maxScore(s)} points
+       <span style="font-size:.6em;opacity:.75;display:block">Asked by: ${s.sources.map(x=>nameOf(x.by)).join(", ")}</span></p>
+     <div class="cols">${[2,1,0].map(k=>`<div class="col"><h3 style="background:${COLOR[k]}">${WORD[k]}</h3>${group(k)}</div>`).join("")}</div>`;
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+document.getElementById("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
+
+/* ---------- controls ---------- */
+function renderAll(){ renderOverview(); renderTop(); renderQuestions(); renderHeat(); renderAsked(); renderStudents(); renderNav(); }
+document.getElementById("namesBtn").onclick=()=>{
+  showNames=!showNames;
+  document.getElementById("namesBtn").textContent="👀 Names: "+(showNames?"ON":"OFF");
+  closeModal(); renderAll();
+};
+const fs=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.getElementById("fsBtn").onclick=fs;
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") return closeModal();
+  if(document.getElementById("modal").classList.contains("open")) return;
+  if(e.key==="ArrowRight") go(page+1);
+  if(e.key==="ArrowLeft")  go(page-1);
+  if(e.key==="f"||e.key==="F") fs();
+  if(e.key==="n"||e.key==="N") document.getElementById("namesBtn").click();
+});
+document.getElementById("demoBanner").hidden=!DEMO;
+renderAll();
+say();
+</script>
+</body>
+</html>
