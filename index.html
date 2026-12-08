@@ -279,7 +279,7 @@
   <!-- 4b. WHO ASKED WHO -->
   <section id="s-asked">
     <h2><span class="em">🔁</span> Who Asked Who?</h2>
-    <p class="hint">Each card is one survey sheet: the student who asked ➜ the 3 friends who answered, with their points on that sheet.</p>
+    <p class="hint">Each card is one survey: the student who asked ➜ the 3 friends who answered, with their points.</p>
     <div class="grid sheets tilt" id="sheetList"></div>
     <h2 style="margin-top:34px"><span class="em">🤔</span> Different Answers, Different Askers</h2>
     <p class="hint">These students were asked by more than one friend. Did they give the same answers?</p>
@@ -308,23 +308,103 @@
    DATA  — answers: 0 = Never, 1 = Sometimes, 2 = Always, null = no answer
    Order of answers = order of the 15 questions below.
    ========================================================= */
-const DEMO = true;   // set to false when real data is added
+const DEMO = false;
 
 /* One entry per survey sheet: "by" = the student who asked and wrote,
    "friends" = the 3 friends who answered. */
 const SHEETS = [
-  { by: "Student A", friends: [
-    { name: "Student B", answers: [1,0,1,2,2,2,1,2,2,1,0,1,1,2,1] },
-    { name: "Student C", answers: [2,1,0,1,2,1,2,1,0,2,2,1,2,2,2] },
-    { name: "Student D", answers: [0,0,0,1,1,0,1,1,0,1,0,0,1,2,1] } ] },
-  { by: "Student B", friends: [
-    { name: "Student A", answers: [2,1,0,1,2,1,1,2,1,2,1,0,2,2,2] },
-    { name: "Student E", answers: [2,2,1,2,2,2,2,2,2,2,2,1,2,1,2] },
-    { name: "Student F", answers: [1,1,0,1,2,1,0,2,1,2,1,2,2,2,0] } ] },
-  { by: "Student D", friends: [
-    { name: "Student C", answers: [2,2,1,2,2,2,2,1,1,2,2,1,2,2,2] },
-    { name: "Student E", answers: [2,2,1,2,2,2,2,2,2,2,2,1,2,1,2] },
-    { name: "Student F", answers: [1,1,0,1,2,1,0,2,1,2,1,2,2,2,0] } ] },
+  { by: "Nur", friends: [
+    { name: "Defne",  answers: [1,2,0,1,1,2,2,0,0,0,0,0,0,2,0] },
+    { name: "Nil",    answers: [1,2,0,2,1,0,2,2,2,1,1,0,2,1,1] },
+    { name: "Eslem",  answers: [2,2,2,2,2,0,2,2,2,2,2,2,2,2,2] } ] },
+  { by: "Baran", friends: [
+    { name: "Yusuf",  answers: [0,0,0,1,1,1,2,1,1,0,2,2,2,2,2] },
+    { name: "Zeynep", answers: [1,0,0,2,2,2,1,2,1,2,1,1,2,1,2] },
+    { name: "Masal",  answers: [2,0,1,2,2,2,1,2,1,2,1,1,2,2,2] } ] },
+  { by: "Ceren", friends: [
+    { name: "Miray",  answers: [2,2,1,2,2,1,2,1,0,2,1,1,2,1,2] },
+    { name: "Mila",   answers: [1,2,1,2,2,1,2,1,1,1,1,1,2,0,2] },
+    { name: "Eslem",  answers: [2,2,2,2,2,0,2,2,2,2,2,2,2,2,2] } ] },
+  { by: "Mila", friends: [
+    { name: "Miray",  answers: [2,2,1,2,2,1,2,1,2,2,1,1,2,1,2] },
+    { name: "Masal",  answers: [2,2,2,2,2,0,2,2,2,2,2,2,2,2,2] },
+    { name: "Ceren",  answers: [2,2,1,2,2,1,2,2,0,1,2,1,2,1,2] } ] },
+  { by: "Kerem", friends: [
+    { name: "Yekta",  answers: [2,2,0,2,2,2,2,1,2,2,1,1,2,2,2] },
+    { name: "Göktuğ", answers: [2,2,1,2,2,2,2,1,2,2,1,1,2,0,0] },
+    { name: "Ali",    answers: [2,2,0,2,2,2,2,1,1,2,1,1,2,2,2] } ] },
+  { by: "Yekta", friends: [
+    { name: "Göktuğ", answers: [2,2,1,2,2,2,2,1,2,2,1,1,2,0,0] },
+    { name: "Kerem",  answers: [2,0,1,2,2,2,2,2,2,2,1,1,2,1,0] },
+    { name: "Ali",    answers: [1,2,0,2,2,2,2,1,1,2,1,1,2,1,1] } ] },
+  { by: "Miray", friends: [
+    { name: "Ceren",  answers: [2,2,1,2,2,1,2,2,0,1,2,1,2,1,2] },
+    { name: "Mila",   answers: [2,2,1,2,2,1,2,1,1,1,1,1,2,0,2] },
+    { name: "Eslem",  answers: [2,2,2,2,2,0,2,2,2,2,2,2,2,2,2] } ] },
+  { by: "Kerem", friends: [
+    { name: "Mete",   answers: [2,1,0,2,2,2,2,2,2,1,2,2,1,2,1] },
+    { name: "Deniz",  answers: [2,2,1,2,2,2,2,2,2,1,2,2,0,1,1] },
+    { name: "Göktuğ", answers: [2,2,1,2,2,2,2,2,1,0,2,2,2,0,1] } ] },
+  { by: "Göktuğ", friends: [
+    { name: "Yekta",  answers: [2,2,1,2,2,2,2,1,2,2,1,1,2,2,2] },
+    { name: "Kerem",  answers: [2,0,1,2,2,2,2,1,2,2,1,1,2,0,0] },
+    { name: "Ali",    answers: [2,2,0,2,2,2,2,1,1,2,1,1,2,1,1] } ] },
+  { by: "Kaan", friends: [
+    { name: "Poyraz", answers: [2,1,1,1,2,0,2,1,1,2,2,2,0,0,1] },
+    { name: "Ozan",   answers: [2,2,2,2,1,1,2,2,1,2,2,2,2,2,1] },
+    { name: "Kağan",  answers: [2,2,2,2,2,1,2,2,2,2,2,2,1,1,2] } ] },
+  { by: "Ozan", friends: [
+    { name: "Kağan",  answers: [2,1,1,0,0,2,1,0,0,0,2,2,2,1,1] },
+    { name: "Poyraz", answers: [2,2,2,2,2,0,1,1,1,2,2,2,0,1,1] },
+    { name: "Hakan",  answers: [2,1,1,1,2,0,1,1,1,2,2,2,0,0,2] } ] },
+  { by: "Poyraz", friends: [
+    { name: "Kaan",   answers: [2,2,1,2,1,0,0,2,1,2,1,0,2,2,1] },
+    { name: "Ozan",   answers: [2,2,2,2,2,2,0,1,2,2,2,2,2,2,2] },
+    { name: "Göktuğ", answers: [1,2,0,2,2,2,2,0,2,1,1,2,1,0,0] } ] },
+  { by: "Göktuğ", friends: [
+    { name: "Mete",   answers: [2,2,0,2,2,1,2,2,1,1,0,1,1,1,0] },
+    { name: "Deniz",  answers: [2,2,1,2,2,2,2,1,2,2,1,2,2,2,0] },
+    { name: "Kerem",  answers: [2,2,2,2,2,2,2,2,2,2,2,2,1,2,1] } ] },
+  { by: "Mete", friends: [
+    { name: "Kerem",  answers: [2,0,1,2,2,2,2,0,1,2,2,2,2,2,1] },
+    { name: "Göktuğ", answers: [2,1,1,2,2,2,2,1,0,2,2,2,2,2,0] },
+    { name: "Deniz",  answers: [2,2,1,2,2,2,2,2,1,1,2,1,2,2,0] } ] },
+  { by: "Nil", friends: [
+    { name: "Eslem",  answers: [2,2,2,2,2,0,2,2,2,2,2,2,2,2,2] },
+    { name: "Masal",  answers: [1,2,1,2,2,0,2,0,2,2,0,1,2,2,2] },
+    { name: "Defne",  answers: [1,2,0,1,1,2,2,0,0,0,0,0,0,2,0] } ] },
+  { by: "Masal D.", friends: [
+    { name: "Defne",  answers: [1,2,0,1,1,2,2,0,0,0,0,0,0,2,0] },
+    { name: "Nil",    answers: [1,2,0,2,1,0,2,2,2,1,1,0,2,1,1] },
+    { name: "Eslem",  answers: [2,2,2,2,2,0,2,2,2,2,2,2,2,2,2] } ] },
+  { by: "Zeynep", friends: [
+    { name: "Masal",  answers: [2,2,2,2,2,1,0,1,2,2,2,2,2,1,2] },
+    { name: "Eslem",  answers: [2,2,2,2,2,0,2,2,2,2,2,2,2,2,2] },
+    { name: "Nil",    answers: [1,2,0,2,1,0,2,2,2,1,1,0,2,1,1] } ] },
+  { by: "Eslem", friends: [
+    { name: "Nil",    answers: [1,2,0,2,1,0,2,2,2,1,1,0,2,1,1] },
+    { name: "Masal",  answers: [2,2,2,2,2,1,0,2,2,2,2,2,2,1,2] },
+    { name: "Nur",    answers: [2,2,2,2,2,0,2,2,2,2,2,2,2,2,2] } ] },
+  { by: "Yusuf", friends: [
+    { name: "Baran",  answers: [1,1,1,2,1,2,2,1,1,0,2,2,2,2,2] },
+    { name: "Ozan",   answers: [2,2,2,1,0,0,2,2,1,1,1,0,2,2,2] },
+    { name: "Hakan",  answers: [0,1,0,1,0,2,2,1,0,0,2,1,2,1,2] } ] },
+  { by: "Ali", friends: [
+    { name: "Somerset", answers: [1,2,2,2,2,2,1,2,2,2,null,1,2,0,1] },
+    { name: "Kerem",  answers: [2,2,2,2,2,2,2,2,2,2,1,1,2,0,2] },
+    { name: "Yekta",  answers: [2,2,0,2,2,2,0,1,2,2,null,1,2,2,1] } ] },
+  { by: "Hakan", friends: [
+    { name: "Yusuf",  answers: [0,0,0,1,1,1,2,1,0,1,0,2,2,1,0] },
+    { name: "Baran",  answers: [1,1,1,2,1,2,2,1,0,0,2,1,2,2,2] },
+    { name: "Deniz",  answers: [2,2,2,2,2,2,2,2,2,2,1,1,1,2,0] } ] },
+  { by: "Deniz", friends: [
+    { name: "Mete",   answers: [2,2,0,2,2,1,2,2,1,1,0,1,1,1,0] },
+    { name: "Kerem",  answers: [2,2,1,1,1,2,2,0,1,2,2,2,2,2,1] },
+    { name: "Göktuğ", answers: [2,2,1,2,2,2,2,2,1,0,2,2,2,2,0] } ] },
+  { by: "Masal B.", friends: [
+    { name: "Zeynep", answers: [2,2,1,2,2,1,1,1,1,2,2,1,2,1,0] },
+    { name: "Nil",    answers: [1,2,0,2,1,0,2,2,2,1,1,0,2,1,1] },
+    { name: "Eslem",  answers: [2,2,2,2,2,0,2,2,2,2,2,2,2,2,2] } ] },
 ];
 
 /* STUDENTS is built automatically from SHEETS.
@@ -521,7 +601,7 @@ function renderAsked(){
   document.getElementById("sheetList").innerHTML = SHEETS.map((sh,i)=>{
     const pts = sh.friends.map(f=>sumv(f.answers));
     const avg = pts.length ? (pts.reduce((a,b)=>a+b,0)/pts.length).toFixed(1) : "–";
-    return `<div class="card sheet"><h3>📋 Sheet ${i+1}: asked by <span style="color:var(--orange)">${nameOf(sh.by)}</span></h3>
+    return `<div class="card sheet"><h3>📋 <span style="color:var(--orange)">${nameOf(sh.by)}</span>'s survey</h3>
       <div class="avgline">Average points on this sheet: <b>${avg}</b> / 30</div>
       ${sh.friends.map((f,j)=>{
         const v=f.answers.filter(x=>x===0||x===1||x===2), n=v.length||1, c=k=>v.filter(x=>x===k).length;
